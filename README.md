@@ -54,6 +54,26 @@ with torch.inference_mode():
     assert torch.equal(reference.view(torch.int16), candidate.view(torch.int16))
 ```
 
+## Compare launch settings
+
+From the checkout, run `python -m benchmarks.sweep --output launch.json` on an idle ROCm GPU. It screens 13 distinct settings on eight decoder shapes. These change how many values a thread reads, how many threads write the output and whether the final statistics are computed separately or inside the output kernel. The order of additions stays fixed.
+
+The runner compares BF16 bits with PyTorch before timing and checks the result of every call after stopping the timer. A mismatch anywhere disqualifies that setting across all shapes. It takes five warmups and ten measurements per setting, then repeats in reverse order. A winner must lower the median by more than 1% in both orders. A winner of `"0"` means keep the default.
+
+The report never changes the operator automatically. For example, to check the setting selected for a 128-channel, 512 × 512 activation on the same device and software stack, use the following code.
+
+```python
+import json
+from pathlib import Path
+from rocm_diffusion_kernels import GroupNormSiLU, LaunchConfig
+
+report = json.loads(Path("launch.json").read_text())
+key = report["shapes"]["128x512"]["winner"]
+op = GroupNormSiLU(config=LaunchConfig(**report["configs"][key]), verify=True)
+```
+
+Recheck on actual model inputs and time the entire decoder before using a setting. The fastest single layer can still slow down a complete decode.
+
 ## How the kernel works
 
 1. Each group has 512 running estimates of its mean and variance. Separate HIP workgroups process these in parallel. Each one contains a single hardware wave, 32 lanes on gfx1151 or 64 on gfx942.

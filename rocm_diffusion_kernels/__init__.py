@@ -1,5 +1,5 @@
 """Opt-in ROCm inference kernels."""
 
-from .group_norm import GroupNormSiLU
+from .group_norm import GroupNormSiLU, LaunchConfig
 
-__all__ = ["GroupNormSiLU"]
+__all__ = ["GroupNormSiLU", "LaunchConfig"]

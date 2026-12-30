@@ -1,6 +1,7 @@
 """An explicit, per-device HIP build with eager PyTorch fallback."""
 
 import ctypes as ct
+from dataclasses import dataclass
 import math
 import os
 from pathlib import Path
@@ -11,7 +12,36 @@ import torch
 from torch.nn import functional as F
 
 
-def _compile(arch):
+@dataclass(frozen=True)
+class LaunchConfig:
+    """Memory scheduling only. Zero selects the target's default fetch width."""
+
+    fetch: int = 0
+    vector: int = 8
+    threads: int = 256
+    inline_stats: bool = False
+
+    def __post_init__(self):
+        for value, options in (
+            (self.fetch, (0, 4, 8, 16, 32)),
+            (self.vector, (2, 4, 8)),
+            (self.threads, (64, 128, 256, 512)),
+        ):
+            if type(value) is not int or value not in options:
+                raise ValueError(f"Invalid launch setting {value!r}")
+        if type(self.inline_stats) is not bool:
+            raise ValueError("inline_stats must be boolean")
+
+    def flags(self):
+        return [
+            f"-DGN_FETCH={self.fetch}",
+            f"-DGN_VEC={self.vector}",
+            f"-DGN_THREADS={self.threads}",
+            f"-DGN_INLINE={int(self.inline_stats)}",
+        ]
+
+
+def _compile(arch, config):
     # Compile only the architecture selected by PyTorch. Never import a
     # pre-existing binary from the working directory or a shared cache.
     with tempfile.TemporaryDirectory(prefix="gn-silu-") as tmp:
@@ -25,6 +55,7 @@ def _compile(arch):
             "-shared",
             "-ffp-contract=off",
             f"--offload-arch={arch}",
+            *config.flags(),
         ]
         if include:
             cmd += ["-I", include]
@@ -53,7 +84,7 @@ class GroupNormSiLU:
     call against the unfused reference. This intentionally synchronizes.
     """
 
-    def __init__(self, device=None, *, verify=False):
+    def __init__(self, device=None, *, verify=False, config=LaunchConfig()):
         if not torch.version.hip or not torch.cuda.is_available():
             raise RuntimeError("Building the kernel requires ROCm PyTorch and an AMD GPU")
         self.device = (
@@ -70,7 +101,10 @@ class GroupNormSiLU:
         self.wave = props.warp_size
         if (self.arch, self.wave) not in {("gfx1151", 32), ("gfx942", 64)}:
             raise RuntimeError(f"Untested target {self.arch}, wave size {self.wave}")
-        self._lib = _compile(self.arch)
+        if type(config) is not LaunchConfig:
+            raise TypeError("Expected a LaunchConfig")
+        self.config = config
+        self._lib = _compile(self.arch, config)
         self._run = self._lib.group_norm_silu_v1
         self._run.argtypes = (
             [ct.c_void_p] * 7 + [ct.c_int] * 4 + [ct.c_float, ct.c_int, ct.c_void_p]

@@ -1,5 +1,7 @@
 # GroupNorm + SiLU on the GMKtec EVO X2
 
+These measurements use the original default kernel at `cdd7353`. They predate the optional launch settings.
+
 On this Radeon 8060S, combining GroupNorm and SiLU cut roughly **11–15 ms** from a 512 × 512 VAE decode. The largest individual operation speedup was **2.40×**. In a decoder, convolutions and other operations still occupy most of the time.
 
 ## Pretrained decoders

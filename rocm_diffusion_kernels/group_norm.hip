@@ -3,14 +3,27 @@
 #include <hip/hip_runtime.h>
 #include <cstdint>
 
+#ifndef GN_FETCH
+#define GN_FETCH 0
+#endif
+#ifndef GN_VEC
+#define GN_VEC 8
+#endif
+#ifndef GN_THREADS
+#define GN_THREADS 256
+#endif
+#ifndef GN_INLINE
+#define GN_INLINE 0
+#endif
+
 namespace {
 using Bits = uint16_t;
-using Vector = Bits __attribute__((ext_vector_type(8)));
+using Vector = Bits __attribute__((ext_vector_type(GN_VEC)));
 struct Moments { float mean, m2; };
 
 constexpr int chains = 512;
-constexpr int threads = 256;
-constexpr int vector_size = 8;
+constexpr int threads = GN_THREADS;
+constexpr int vector_size = GN_VEC;
 
 __device__ __forceinline__ float expand(Bits x) {
     return __uint_as_float(static_cast<uint32_t>(x) << 16);
@@ -38,7 +51,7 @@ __device__ __forceinline__ Moments merge(Moments a, float n) {
 }
 
 template<int Wave>
-constexpr int items = Wave == 32 ? 8 : 16;
+constexpr int items = GN_FETCH ? GN_FETCH : (Wave == 32 ? 8 : 16);
 
 template<int Wave, bool Full>
 __global__ void partials(const Bits* __restrict__ x, Moments* scratch, int length) {
@@ -69,30 +82,48 @@ __global__ void partials(const Bits* __restrict__ x, Moments* scratch, int lengt
     if (threadIdx.x == 0) scratch[blockIdx.x] = a;
 }
 
+struct Stats { Bits mean, inv; };
+
 template<int Wave>
-__global__ void finish(const Moments* scratch, Bits* stats, int length, float eps) {
+__device__ __forceinline__ Stats finalize(const Moments* scratch, int group, int length, float eps) {
     constexpr int waves = chains / Wave;
-    // All lanes participate in shuffles. Only the first 'waves' contribute.
-    Moments a = scratch[blockIdx.x * waves + threadIdx.x % waves];
+    // Only lanes 0..waves-1 of each wave contribute to the leader.
+    Moments a = scratch[group * waves + threadIdx.x % waves];
     a = merge<waves>(a, static_cast<float>(length / waves));
-    if (threadIdx.x == 0) {
-        stats[blockIdx.x] = round_bf16(a.mean);
-        // PyTorch casts eps through the input type before promoting it for
-        // the variance computation. This matters for nearly constant inputs.
-        float epsilon = expand(round_bf16(eps));
-        stats[gridDim.x + blockIdx.x] = round_bf16(rsqrtf(a.m2 / length + epsilon));
-    }
+    // PyTorch casts eps through the input type before promoting it for
+    // the variance computation. This matters for nearly constant inputs.
+    float epsilon = expand(round_bf16(eps));
+    return {round_bf16(a.mean), round_bf16(rsqrtf(a.m2 / length + epsilon))};
 }
 
-__global__ void activate(const Vector* __restrict__ x, const Bits* stats,
+template<int Wave>
+__global__ void finish(const Moments* scratch, Stats* stats, int length, float eps) {
+    Stats s = finalize<Wave>(scratch, blockIdx.x, length, eps);
+    if (threadIdx.x == 0) stats[blockIdx.x] = s;
+}
+
+template<int Wave>
+__global__ void activate(const Vector* __restrict__ x, const Stats* stats,
                          const Bits* weight, const Bits* bias,
                          const Bits* silu, Vector* __restrict__ y,
-                         int channels, int groups, int spatial) {
+                         int channels, int groups, int spatial, const Moments* scratch,
+                         int length, float eps) {
     const int row = blockIdx.y;
     const int channel = row % channels;
     const int group = row / (channels / groups);
-    float a = expand(weight[channel]) * expand(stats[gridDim.y / channels * groups + group]);
-    float b = expand(bias[channel]) - a * expand(stats[group]);
+    float mean, inv;
+    if constexpr (GN_INLINE) {
+        // A second option for small maps. Repeat the final merge per wave
+        // rather than launching a separate kernel. Broadcast before masking.
+        Stats s = finalize<Wave>(scratch, group, length, eps);
+        mean = __shfl(expand(s.mean), 0, Wave);
+        inv = __shfl(expand(s.inv), 0, Wave);
+    } else {
+        mean = expand(stats[group].mean);
+        inv = expand(stats[group].inv);
+    }
+    float a = expand(weight[channel]) * inv;
+    float b = expand(bias[channel]) - a * mean;
     int col = blockIdx.x * threads + threadIdx.x;
     if (col >= spatial / vector_size) return;
     int index = row * (spatial / vector_size) + col;
@@ -118,13 +149,17 @@ int launch(const Bits* x, const Bits* weight, const Bits* bias, const Bits* silu
         partials<Wave, false><<<blocks, Wave, 0, stream>>>(x, scratch, length);
     hipError_t err = hipGetLastError();
     if (err != hipSuccess) return err;
-    finish<Wave><<<count, Wave, 0, stream>>>(scratch, stats, length, eps);
-    err = hipGetLastError();
-    if (err != hipSuccess) return err;
+    static_assert(sizeof(Stats) == 2 * sizeof(Bits));
+    Stats* final_stats = reinterpret_cast<Stats*>(stats);
+    if constexpr (!GN_INLINE) {
+        finish<Wave><<<count, Wave, 0, stream>>>(scratch, final_stats, length, eps);
+        err = hipGetLastError();
+        if (err != hipSuccess) return err;
+    }
     dim3 grid((spatial / vector_size + threads - 1) / threads, batch * channels);
-    activate<<<grid, threads, 0, stream>>>(
-        reinterpret_cast<const Vector*>(x), stats, weight, bias, silu,
-        reinterpret_cast<Vector*>(y), channels, groups, spatial);
+    activate<Wave><<<grid, threads, 0, stream>>>(
+        reinterpret_cast<const Vector*>(x), final_stats, weight, bias, silu,
+        reinterpret_cast<Vector*>(y), channels, groups, spatial, scratch, length, eps);
     return hipGetLastError();
 }
 } // namespace
