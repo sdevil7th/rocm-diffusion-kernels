@@ -4,6 +4,10 @@
 
 The [EVO X2 benchmark, HIP kernels and traces](experiments/ideogram-evo-x2/) show how a 1024 × 1024 poster went from **111.347 to 55.277 seconds** on a Radeon 8060S. All 11 images matched stock pixel for pixel on that machine. The experiment includes an offline verifier and a separate GPU runner. The model-specific denoiser kernels live outside the installable package.
 
+## Ideogram 4.6 on the MI300X
+
+The [MI300X benchmark, HIP and Triton kernels, and traces](experiments/ideogram-mi300x/) cover two rentals. The latest ran the same poster in **1.889 seconds**, down from 3.228 seconds. All 11 images matched stock on that machine. The [attention log](experiments/ideogram-mi300x/traces/attention.log) shows why we tested splitting 4,137 queries into 4,096 and 41. The [comparison](experiments/ideogram-mi300x/#why-did-splitting-the-queries-help) explains why that result did not transfer to the EVO X2.
+
 ## GroupNorm and SiLU
 
 This experimental HIP implementation for PyTorch inference combines **GroupNorm and SiLU** in BF16. A small Diffusers adapter lets you try it on the part of an image generator that converts a latent tensor into pixels.

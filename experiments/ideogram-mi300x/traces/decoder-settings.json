@@ -1,0 +1,45 @@
+{
+  "configs": {
+    "4": {
+      "fetch": 32,
+      "vector": 8,
+      "threads": 256,
+      "inline_stats": false
+    },
+    "12": {
+      "fetch": 16,
+      "vector": 8,
+      "threads": 128,
+      "inline_stats": true
+    }
+  },
+  "shapes": {
+    "512x64": {
+      "winner": "12"
+    },
+    "512x128": {
+      "winner": "4"
+    },
+    "512x256": {
+      "winner": "4"
+    },
+    "256x256": {
+      "winner": "4"
+    },
+    "256x512": {
+      "winner": "4"
+    },
+    "128x512": {
+      "winner": "4"
+    },
+    "128x1024": {
+      "winner": "4"
+    },
+    "256x1024": {
+      "winner": "4"
+    }
+  },
+  "rejected": {},
+  "arch": "gfx942",
+  "torch": "2.12.1+rocm7.2"
+}

@@ -80,7 +80,7 @@ The poster has 4,096 image tokens and 41 text tokens. Splitting the **queries on
 | EVO X2, synthetic BF16 Flash Attention | 26.705 ms | 51.021 ms | 1,690,352 |
 | MI300X, captured BF16 layer | 1.946 ms | 1.379 ms | 0 |
 
-The split helped on an [earlier MI300X workload](https://sourav-das.in/blogs/ideogram-4-6-on-amd/#attention). On the EVO it was slower and changed intermediate values. The winning EVO implementation processes the full sequence. The input tensors, backends and software builds differ between the tests. Compare within each row. The count refers to intermediate attention values. No final images were scored in this probe.
+The [MI300X log](../ideogram-mi300x/traces/attention.log) records the [split](../ideogram-mi300x/traces/attention.log#L6) and [full call](../ideogram-mi300x/traces/attention.log#L18). The [MI300X experiment](../ideogram-mi300x/) includes the probe and end-to-end results. On the EVO it was slower and changed intermediate values. The winning EVO implementation processes the full sequence. The input tensors, backends and software builds differ between the tests. Compare within each row. The count refers to intermediate attention values. No final images were scored in this probe.
 
 The [EVO probe JSON](traces/evo-query-split.json) includes individual samples, layouts, ATen operators and output differences. Run the following from the [tested skill checkout](https://github.com/sdevil7th/optimize-diffusers-skill/tree/333d702c45d8c3a6874800163ca8660ea4a34299) to repeat the synthetic probe without model weights.
 

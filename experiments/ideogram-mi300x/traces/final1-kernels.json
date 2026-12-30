@@ -1,0 +1,11 @@
+{
+  "mod": 408,
+  "scales": 408,
+  "gemm0": 408,
+  "producer": 408,
+  "attention": 408,
+  "gemm1": 408,
+  "gemm2": 408,
+  "gate": 408,
+  "gemm3": 408
+}

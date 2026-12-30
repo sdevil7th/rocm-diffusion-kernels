@@ -1,0 +1,24 @@
+(null): No such file or directory
+(null): No such file or directory
+{"torch": "2.12.1+rocm7.2", "hip": "7.2.53211", "gpu": "AMD Radeon Graphics", "strides": [[19464192, 4608, 256, 1], [19063296, 4608, 256, 1], [57189888, 13824, 256, 1]]}
+{"name": "padded", "changed": 1, "prefix": 0, "tail": 1, "max_abs": 0.0001220703125, "ms": 1.05105, "seeds_exact": 0, "seeded_changes": 6, "seeds": 4, "tested_exact": false}
+{"name": "split_tail_127", "changed": 1, "prefix": 0, "tail": 1, "max_abs": 0.0001220703125, "ms": 1.3715, "seeds_exact": 0, "seeded_changes": 6, "seeds": 4, "tested_exact": false}
+{"name": "split", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.37916, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "split_tail_96", "changed": 1, "prefix": 0, "tail": 1, "max_abs": 0.0001220703125, "ms": 1.38537, "seeds_exact": 0, "seeded_changes": 6, "seeds": 4, "tested_exact": false}
+{"name": "split_tail_128", "changed": 1, "prefix": 0, "tail": 1, "max_abs": 0.0001220703125, "ms": 1.40032, "seeds_exact": 0, "seeded_changes": 6, "seeds": 4, "tested_exact": false}
+{"name": "padded_patch", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.40249, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "split_tail_64", "changed": 1, "prefix": 0, "tail": 1, "max_abs": 0.0001220703125, "ms": 1.41283, "seeds_exact": 0, "seeded_changes": 6, "seeds": 4, "tested_exact": false}
+{"name": "ragged_tail", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.41307, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "ragged_tail128", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.41777, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "padded_bias", "changed": 609131, "prefix": 603222, "tail": 5909, "max_abs": 0.0078125, "ms": 1.47994, "seeds_exact": 0, "seeded_changes": 8606967, "seeds": 4, "tested_exact": false}
+{"name": "split_tail_bias", "changed": 5909, "prefix": 0, "tail": 5909, "max_abs": 0.00390625, "ms": 1.6735, "seeds_exact": 0, "seeded_changes": 85497, "seeds": 4, "tested_exact": false}
+{"name": "ragged_qk", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.8335, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "ragged_q", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.84132, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "ragged", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.85042, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "full", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.94604, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "head_groups_9", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.94756, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "ragged_qk_densev", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 1.9565, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "head_groups_4", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 2.20775, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "head_groups_8", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 2.28897, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "head_groups_16", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 2.29254, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}
+{"name": "head_groups_2", "changed": 0, "prefix": 0, "tail": 0, "max_abs": 0.0, "ms": 2.29984, "seeds_exact": 4, "seeded_changes": 0, "seeds": 4, "tested_exact": true}

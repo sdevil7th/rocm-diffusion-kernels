@@ -1,0 +1,7 @@
+{
+  "decoder": "tuned-copy",
+  "denoiser": {
+    "affine": 2
+  },
+  "checked_gate": true
+}

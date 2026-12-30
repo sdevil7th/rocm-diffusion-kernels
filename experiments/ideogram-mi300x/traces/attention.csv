@@ -1,0 +1,4 @@
+method,query_rows,kv_rows,median_ms,changed_values,max_abs,extra_seeds_exact,extra_seeds,log_line
+full,4137,4137,1.94604,0,0.0,4,4,18
+split,4096 + 41,4137,1.37916,0,0.0,4,4,6
+padded,4224,4137,1.05105,1,0.0001220703125,0,4,4
