@@ -1,0 +1,185 @@
+{
+  "gpu": "Radeon 8060S Graphics",
+  "arch": "gfx1151",
+  "hip": "7.2.26015-fc0010cf6a",
+  "total": 104857600000,
+  "model": "ideogram-ai/Ideogram-4.6-dev",
+  "revision": "3293483fef40536b15b2edbb9696ecb870432493",
+  "software": {
+    "torch": "2.9.1+rocm7.2.0.lw.git7e1940d4",
+    "torchvision": "0.24.0+rocm7.2.0.gitb919bd0c",
+    "transformers": "5.24.1",
+    "diffusers": "0.44.0.dev0",
+    "accelerate": "1.16.0",
+    "triton": "3.5.1+rocm7.2.0.gita272dfa8",
+    "numpy": "2.5.5",
+    "pillow": "13.0.0",
+    "safetensors": "0.8.0"
+  },
+  "source": {
+    "Ideogram46Pipeline": "2b2a85d02ba796191268dab6663d9cbf88bb7a9ba66c20d0878bcc9a048fbd69",
+    "Ideogram46Transformer2DModel": "bf057adbc3cae23b9c421e45509e292371f6febb884388d17dbf8f17f2737a56"
+  },
+  "workloads": {
+    "main": {
+      "seed": 1,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A vintage travel poster of a red sailboat under the stars, bold cream lettering reads \"NORTH SEA\", navy blue and amber screen print on textured paper."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "a6b00c32c769ca605e5884f492163f4d2be7eea2a788d461b7101c0ea211ddd3"
+    },
+    "glass": {
+      "seed": 188,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A close photograph of a stained-glass panel of a hummingbird with sparkling ruby wings, ornate lead lines, blue and amber shards, backlit by the morning sun."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "7553c6780365c96919d5dc8439727cbd13679ba8b4763da9f6b612172b0c762d"
+    },
+    "market": {
+      "seed": 101,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "An aerial photograph of a crowded flower market in Amsterdam, many tiny colorful stalls and bicycles along a canal, bright sunlight and realistic reflections on the water, summer day."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "aefcc79de51c6a9b3cde537e76dfc1569a2cf1effd59607527ef1b92cf9eed5f"
+    },
+    "pair": {
+      "seed": 1,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A vintage travel poster of a red sailboat under the stars, bold cream lettering reads \"NORTH SEA\", navy blue and amber screen print on textured paper."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 2,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "2f322f07c08badc2b81197ca690d42676b4ac776f88769501f55648d069723c1"
+    },
+    "neon": {
+      "seed": 803,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "Rainy Tokyo street at night, a small yellow cafe sign reads \"OPEN\", red umbrellas, bright wet reflections and bicycles, documentary photography, realistic textures."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "f20a60f00aaeb28740658a156e4dfc15abf94a5426f95beb320f029e891d38fc"
+    },
+    "poster": {
+      "seed": 7,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A vintage travel poster of a red sailboat under the stars, bold cream lettering reads \"NORTH SEA\", navy blue and amber screen print on textured paper."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "6fdb18af693f2947a279d6ef44bae5756143c880d6331f6db5531a23b3d34b80"
+    },
+    "fox": {
+      "seed": 42,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A close portrait photograph of a red fox sitting beside a stream, green pine trees in the background, soft morning light, sharp eyes and detailed fur, light snow."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "1b31c86d0328bfa0eef541cfd8488df833fe1953b9b446d0aeef0134c539f537"
+    },
+    "lake": {
+      "seed": 57,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A wide landscape photograph of snow covered mountains reflected in a still lake, bright golden autumn trees along the shore, blue sky with thin white clouds, clear morning sunlight."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "ea5c3640c42059363a14197041ea9aa16c1d7674ececb8a7c98f24a3ec6ef365"
+    },
+    "cats": {
+      "seed": 82,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A children's book illustration of two orange cats reading under a green umbrella while it rains heavily, watercolor on white paper, playful expressions, soft pastel colors."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "975456336acdf4fba4d19bd21b4e1f3114bb2ccc9b35a9ace1e7449f10ea10d6"
+    },
+    "portrait": {
+      "seed": 29,
+      "kw": {
+        "width": 1024,
+        "height": 1024,
+        "prompt": [
+          "A studio portrait of a smiling elderly woman with silver hair and round glasses, holding a blue ceramic cup, natural window light, shallow depth of field and detailed skin."
+        ],
+        "reference_images": null,
+        "num_images_per_prompt": 1,
+        "num_inference_steps": 12,
+        "guidance_scale": 1.0,
+        "negative_prompt": ""
+      },
+      "noise_sha256": "82fa19827865aa6b359f2663ee4c2a77c04351a76ba321bb7d1db71bedb4a200"
+    }
+  }
+}

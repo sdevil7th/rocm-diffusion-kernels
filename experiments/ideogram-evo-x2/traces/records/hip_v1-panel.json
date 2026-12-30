@@ -1,0 +1,166 @@
+{
+  "variant": "xwin",
+  "revision": "3293483fef40536b15b2edbb9696ecb870432493",
+  "source": {
+    "xfinal.py": "ade0f612796c0ade5760df44f31723f24a572e7a297f140d24a3208549efb3d2",
+    "xwinner.py": "3de4003b1fbb81e17b86cf462551e956d9f6e062c487ee809364dbecf6f6ea21",
+    "xsg.hip": "0abe203ffff15cda22432327732464553bfe063c95b318a448e0fe219562ecca",
+    "xout.hip": "e08d522657fe3c3f7a6b1ed941588dcf47fcb0b361dbba2d8cda6a5241760f13",
+    "xfuse.hip": "1a59ed20355fe47ef6fa72e0221227ed8b215e3d203379c4131bd7e1774e03fd",
+    "xmean.hip": "a8c9ffe6865e4417173dd1836ea30d83aab61c29eaec2cc64b707359daa6c1ca",
+    "libxfuse.so": "174644a53e185005e4996d13560f59558f26c7c5a4f075c5c2928e1bd30f2560",
+    "libxmean.so": "f25c2ddb1ab231138e162ff98d525efb6d5cec321ad4d18715118460ee43dab7",
+    "xsg.so": "e5bac5b6573b80ec9b7ea620f53a7a860e2d0f1410607a04720b60127cfec6b1",
+    "libxout.so": "431f8d422a2d457d0918ab452e4d02ac3fa1671aa6062e729b0bcc501b2474e8",
+    "core.py": "4663b99e4b0818195c8cfa199e77a7f635a43c634222d5bc09f891063cbf85ea",
+    "campaign.py": "8bb4500c655015076d8598b7011832e0e494b82da758db04882457fefcd3ac6d",
+    "strict.py": "9130b452ff0bcedadae3e05a5250ff23d54dc9d73e1eda90cc181426b393c344",
+    "optimized.py": "3c682703d7d8bf9ab9e7f93cae435f0cd57981c571c703c62424154ba7b5baad",
+    "ideogram46_optimize.py": "46edca1ffedbaf43982ec4e626516153b231f0e63bbf65d9b0bd0203d1d6e31f",
+    "ideogram46_benchmark.py": "83819e19fc793817e662a5048eabc67bf7b4b8f049456ab44ee8110788392cec",
+    "ideogram46_attention.py": "607179cf7876f862514b8194e957da4d78cb5994db36a08845573037a70f4c75"
+  },
+  "phase": "panel",
+  "device": "Radeon 8060S Graphics",
+  "torch": "2.9.1+rocm7.2.0.git7e1940d4",
+  "hip": "7.2.26015-fc0010cf6a",
+  "steps": 12,
+  "count": 34,
+  "dtype": "bfloat16",
+  "fresh": true,
+  "raw": [
+    {
+      "name": "main",
+      "rgb": [
+        "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+      ],
+      "ref": [
+        "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+      ],
+      "seconds": 68.75124820099882,
+      "match": true,
+      "visits": 408,
+      "seed": 1
+    },
+    {
+      "name": "glass",
+      "rgb": [
+        "4119ba71a802b0245e811921f9e57acc3bc40224dbb7561cb0593fd176e55842"
+      ],
+      "ref": [
+        "4119ba71a802b0245e811921f9e57acc3bc40224dbb7561cb0593fd176e55842"
+      ],
+      "seconds": 66.94110738900054,
+      "match": true,
+      "visits": 408,
+      "seed": 188
+    },
+    {
+      "name": "neon",
+      "rgb": [
+        "a4c090934dc18e15bf056d6ee5c854bffa855606f5e2f36d5685dbe454739f26"
+      ],
+      "ref": [
+        "a4c090934dc18e15bf056d6ee5c854bffa855606f5e2f36d5685dbe454739f26"
+      ],
+      "seconds": 66.18803604700224,
+      "match": true,
+      "visits": 408,
+      "seed": 803
+    },
+    {
+      "name": "pair",
+      "rgb": [
+        "be512d75edb05fa19ceefc9cfc00033730ac4061c27f9ea92cc9c75932724a42",
+        "13544fbaf9b89f6149841e13ee863e93e436a22a668eb00da68c947d02d77a8b"
+      ],
+      "ref": [
+        "be512d75edb05fa19ceefc9cfc00033730ac4061c27f9ea92cc9c75932724a42",
+        "13544fbaf9b89f6149841e13ee863e93e436a22a668eb00da68c947d02d77a8b"
+      ],
+      "seconds": 132.97630879299686,
+      "match": true,
+      "visits": 408,
+      "seed": 1
+    },
+    {
+      "name": "market",
+      "rgb": [
+        "cd56ca70a8228919fa16d63935f3042e520f3e95102116af196c82dc105f9b12"
+      ],
+      "ref": [
+        "cd56ca70a8228919fa16d63935f3042e520f3e95102116af196c82dc105f9b12"
+      ],
+      "seconds": 66.7892789549951,
+      "match": true,
+      "visits": 408,
+      "seed": 101
+    },
+    {
+      "name": "poster",
+      "rgb": [
+        "1a30e75410ced95c410efe76fc91a448b2daf78d86e932bfb036e9571aa99093"
+      ],
+      "ref": [
+        "1a30e75410ced95c410efe76fc91a448b2daf78d86e932bfb036e9571aa99093"
+      ],
+      "seconds": 66.78999367000506,
+      "match": true,
+      "visits": 408,
+      "seed": 7
+    },
+    {
+      "name": "fox",
+      "rgb": [
+        "42aede8b295633adeedf3df89d875648e076770e5c2bc2b6c12b83331fdfc8cc"
+      ],
+      "ref": [
+        "42aede8b295633adeedf3df89d875648e076770e5c2bc2b6c12b83331fdfc8cc"
+      ],
+      "seconds": 66.8761063379934,
+      "match": true,
+      "visits": 408,
+      "seed": 42
+    },
+    {
+      "name": "lake",
+      "rgb": [
+        "6a5622e07e412a972ba4e6a1fe7a60e7c80b4089d670e380a3ae21bfe5044c21"
+      ],
+      "ref": [
+        "6a5622e07e412a972ba4e6a1fe7a60e7c80b4089d670e380a3ae21bfe5044c21"
+      ],
+      "seconds": 66.91930791600316,
+      "match": true,
+      "visits": 408,
+      "seed": 57
+    },
+    {
+      "name": "cats",
+      "rgb": [
+        "877a41bb324fb64fd7e1f643e13e6466a07be83fd128df4471e783ec53729770"
+      ],
+      "ref": [
+        "877a41bb324fb64fd7e1f643e13e6466a07be83fd128df4471e783ec53729770"
+      ],
+      "seconds": 66.86281457999576,
+      "match": true,
+      "visits": 408,
+      "seed": 82
+    },
+    {
+      "name": "portrait",
+      "rgb": [
+        "5f610f6deaef8a4463b76918c80b76f36c13ae4244487e2a0aaa42ed3795f82e"
+      ],
+      "ref": [
+        "5f610f6deaef8a4463b76918c80b76f36c13ae4244487e2a0aaa42ed3795f82e"
+      ],
+      "seconds": 66.90578125700267,
+      "match": true,
+      "visits": 408,
+      "seed": 29
+    }
+  ],
+  "passed": 11
+}

@@ -1,0 +1,48 @@
+{
+  "mode": "clean12",
+  "total": 11,
+  "exact": 11,
+  "all_passed": true,
+  "nonidentical": [],
+  "setup": {
+    "timesteps": 12,
+    "counts": [
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34
+    ],
+    "precise": 12,
+    "fast": 0,
+    "matrix": {
+      "blas": "cublaslt",
+      "attn": "aot",
+      "exact": 0,
+      "clean": 12,
+      "careful": true,
+      "matrix": true
+    },
+    "dtype": "bfloat16",
+    "fresh_noise": true,
+    "stages": "uncached",
+    "mode": "clean12",
+    "source": {
+      "strict.py": "9130b452ff0bcedadae3e05a5250ff23d54dc9d73e1eda90cc181426b393c344",
+      "core.py": "4663b99e4b0818195c8cfa199e77a7f635a43c634222d5bc09f891063cbf85ea",
+      "fastblock.py": "33136e7b6f2c28956035d761867700eab4483ee77c0d035fdd31bcd65d93f777",
+      "optimized.py": "3c682703d7d8bf9ab9e7f93cae435f0cd57981c571c703c62424154ba7b5baad",
+      "densemath.py": "5ae772c3be0d4f97ffb41dd0d0cb9ff7aa4f89e5939aa02e7629f5208f9d2a90",
+      "campaign.py": "8bb4500c655015076d8598b7011832e0e494b82da758db04882457fefcd3ac6d",
+      "scripts/ideogram46_attention.py": "607179cf7876f862514b8194e957da4d78cb5994db36a08845573037a70f4c75",
+      "scripts/ideogram46_optimize.py": "46edca1ffedbaf43982ec4e626516153b231f0e63bbf65d9b0bd0203d1d6e31f"
+    }
+  }
+}

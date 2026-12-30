@@ -1,6 +1,12 @@
 # ROCm diffusion kernels
 
-Experimental HIP kernels for PyTorch inference on AMD GPUs. The first operation combines **GroupNorm and SiLU** in BF16. A small Diffusers adapter lets you try it on the part of an image generator that converts a latent tensor into pixels.
+## Ideogram 4.6 on the EVO X2
+
+The [EVO X2 benchmark, HIP kernels and traces](experiments/ideogram-evo-x2/) show how a 1024 × 1024 poster went from **111.347 to 55.277 seconds** on a Radeon 8060S. All 11 images matched stock pixel for pixel on that machine. The experiment includes an offline verifier and a separate GPU runner. The model-specific denoiser kernels live outside the installable package.
+
+## GroupNorm and SiLU
+
+This experimental HIP implementation for PyTorch inference combines **GroupNorm and SiLU** in BF16. A small Diffusers adapter lets you try it on the part of an image generator that converts a latent tensor into pixels.
 
 On a Radeon 8060S, the individual operation ran **1.81–2.40×** as fast across five shapes. Six pretrained 512 × 512 decoders ran **1.04–1.06×** as fast. All six reproduced the original decoder tensors bit for bit on the tested inputs. Most decoder time is spent outside these two operations.
 

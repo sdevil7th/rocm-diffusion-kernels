@@ -1,0 +1,153 @@
+"""Check the archived EVO X2 measurements with the Python standard library."""
+import csv
+import hashlib
+import json
+import math
+from pathlib import Path
+from statistics import median, stdev
+
+ROOT = Path(__file__).resolve().parent
+DATA = ROOT / "traces"
+PROFILES = {"hip_v1": "xtrace", "hip_strided": "xtraceplus", "hip_prefetch": "xtracelast"}
+STAGES = ("stock", "dense", *PROFILES)
+
+
+def load(name):
+    return json.loads((DATA / name).read_text())
+
+
+def rows(name):
+    with (DATA / name).open(newline="") as source:
+        return list(csv.DictReader(source))
+
+
+def check(value, context):
+    if not value:
+        raise ValueError(f"Mismatch in {context}")
+
+
+def close(actual, expected, context):
+    check(math.isclose(float(actual), expected, abs_tol=1e-9), context)
+
+
+def check_sources(record):
+    for name, expected in record["source"].items():
+        if name.endswith(".so"):
+            continue  # Host binaries are built locally.
+        source = ROOT / "src" / name
+        if not source.is_file():
+            source = ROOT / "src/scripts" / name
+        check(hashlib.sha256(source.read_bytes()).hexdigest() == expected, name)
+
+
+def check_requests():
+    reference = load("reference-rgb.json")
+    expected = {f"{case}{i}.png": h for case, group in reference.items()
+                for i, h in enumerate(group)}
+    check(len(reference) == 10 and len(expected) == 11, "workload count")
+    quality = rows("quality.csv")
+    timings = rows("timings.csv")
+    stats = rows("speedups.csv")
+    check(len(quality) == 44 and len(timings) == 75 and len(stats) == 5, "panel sizes")
+    medians = []
+    for stage, summary in zip(STAGES, stats, strict=True):
+        record = load(f"records/{stage}-poster.json")
+        check_sources(record)
+        if stage in PROFILES:
+            panel = load(f"records/{stage}-panel.json")
+            check(record["source"] == panel["source"], stage)
+            for report in (panel, record):
+                check(report["steps"] == 12 and report["count"] == 34 and
+                      report["dtype"] == "bfloat16" and report["fresh"], stage)
+            check(panel["passed"] == 11 and len(panel["raw"]) == 10, stage)
+            check({r["name"] for r in panel["raw"]} == set(reference), stage)
+            for r in panel["raw"]:
+                check(r["visits"] == 408 and r["match"] and
+                      r["rgb"] == r["ref"] == reference[r["name"]], (stage, r["name"]))
+            samples = [r["seconds"] for r in record["raw"]]
+            hashes = [r["rgb"] for r in record["raw"]]
+            check(record["warmups"] == 5 and record["measured"] == 10, stage)
+        else:
+            samples = record["warmups_s"] + record["wall_s"]
+            hashes = record["hashes"]
+            check(record["setup"]["counts"] == [34] * 12, stage)
+            check(len(record["warmups_s"]) == 5, stage)
+        check(len(samples) == 15 and hashes == [reference["main"]] * 15, stage)
+        actual = [r for r in timings if r["stage"] == stage]
+        for i, (r, t) in enumerate(zip(actual, samples, strict=True)):
+            check(t > 0 and math.isfinite(t) and float(r["seconds"]) == t, stage)
+            check(r["phase"] == ("warmup" if i < 5 else "measured"), stage)
+            check(r["sha256_rgb"] == reference["main"][0], stage)
+        sample = samples[5:]
+        result = median(sample)
+        medians.append(result)
+        close(record.get("median", record.get("median_s")), result, stage)
+        check(summary["stage"] == stage, stage)
+        for field, value in {"median_s": result, "min_s": min(sample), "max_s": max(sample),
+                             "sample_sd_s": stdev(sample), "speedup_vs_stock": medians[0]/result,
+                             "saved_vs_previous_s": (medians[-2]-result if len(medians)>1 else 0)}.items():
+            close(summary[field], value, (stage, field))
+        if stage != "stock":
+            panel_rows = [r for r in quality if r["stage"] == stage]
+            check({r["image"]: r["sha256_rgb"] for r in panel_rows} == expected, stage)
+            check(all(r["changed_pixels"] == r["max_channel_delta"] == "0"
+                      for r in panel_rows), stage)
+        print(f"{stage:14s} {result:9.4f} s   {medians[0]/result:.4f}x")
+    check(load("records/dense-quality.json")["exact"] == 11, "dense panel")
+
+
+def check_profiles():
+    blocks, steps, profiles = rows("blocks.csv"), rows("steps.csv"), rows("profile.csv")
+    check((len(blocks), len(steps), len(profiles)) == (1224, 36, 39), "profile dimensions")
+    events = load("raw/stock-boundaries.json")["events"]
+    labels = ["T", *(f"b{i}" for i in range(34)), "D"]
+    check([label for label, t in events] == labels * 12, "stock boundaries")
+    times = [t for label, t in events]
+    check(times == sorted(times), "stock timestamps")
+    count = 0
+    for stage, stem in PROFILES.items():
+        trace = load(f"raw/{stem}.json")
+        check(trace["exact"] and len(trace["values"]) == 12, stage)
+        summary = {r["operation"]: r for r in profiles if r["stage"] == stage}
+        close(summary["full_wall"]["total_s"], trace["total"], stage)
+        visits = [r for r in blocks if r["stage"] == stage]
+        by_step = [r for r in steps if r["stage"] == stage]
+        check(len(visits) == 408 and len(by_step) == 12, stage)
+        for i, r in enumerate(visits):
+            check((int(r["step"]), int(r["block"]), int(r["visit"])) ==
+                  (i // 34 + 1, i % 34 + 1, i + 1), (stage, i))
+        for op, durations in trace["values"].items():
+            width = 4 if op == "norm" else 1
+            check(len(durations) == 408 * width == int(summary[op]["calls"]), op)
+            check(all(t >= 0 and math.isfinite(t) for t in durations), op)
+            count += len(durations)
+            close(summary[op]["total_s"], sum(durations)/1000, op)
+            close(summary[op]["median_call_ms"], median(durations), op)
+            for i, row in enumerate(visits):
+                values = durations[i*width:(i+1)*width]
+                close(row[op+"_ms"], sum(values), (stage, op, i))
+                if width == 4:
+                    for j, ms in enumerate(values, 1):
+                        close(row[f"norm{j}_ms"], ms, (stage, i, j))
+            for i, row in enumerate(by_step):
+                check(int(row["step"]) == i + 1, stage)
+                close(row[op+"_ms"], sum(durations[34*width*i:34*width*(i+1)]), (op, i))
+    check(count == 18360, "event count")
+    print(f"{count:,} durations, 1,224 block visits and 44 image hash comparisons verified.")
+
+
+def check_split():
+    data = load("evo-query-split.json")
+    check(data["split_at"] == 4096 and data["inputs"][1]["shape"][2] == 4137, "split")
+    cases = {r["layout"]: r for r in data["rows"] if r["queries"] == 4137}
+    for name in ("original", "split_q"):
+        row = cases[name]
+        close(row["median_ms"], median(row["samples_ms"]), name)
+        print(f"{name}: {row['median_ms']:.3f} ms, {row['vs_original']['changed']:,} changed values")
+    check(cases["split_q"]["vs_original"]["changed"] == 1690352, "split differences")
+
+
+if __name__ == "__main__":
+    check_requests()
+    check_profiles()
+    check_split()

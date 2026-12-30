@@ -1,0 +1,129 @@
+{
+  "mode": "base",
+  "case": "main",
+  "source": {
+    "strict.py": "9130b452ff0bcedadae3e05a5250ff23d54dc9d73e1eda90cc181426b393c344",
+    "core.py": "4663b99e4b0818195c8cfa199e77a7f635a43c634222d5bc09f891063cbf85ea",
+    "fastblock.py": "33136e7b6f2c28956035d761867700eab4483ee77c0d035fdd31bcd65d93f777",
+    "optimized.py": "3c682703d7d8bf9ab9e7f93cae435f0cd57981c571c703c62424154ba7b5baad",
+    "densemath.py": "5ae772c3be0d4f97ffb41dd0d0cb9ff7aa4f89e5939aa02e7629f5208f9d2a90",
+    "campaign.py": "8bb4500c655015076d8598b7011832e0e494b82da758db04882457fefcd3ac6d",
+    "scripts/ideogram46_attention.py": "607179cf7876f862514b8194e957da4d78cb5994db36a08845573037a70f4c75",
+    "scripts/ideogram46_optimize.py": "46edca1ffedbaf43982ec4e626516153b231f0e63bbf65d9b0bd0203d1d6e31f"
+  },
+  "setup": {
+    "timesteps": 12,
+    "counts": [
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34,
+      34
+    ],
+    "dtype": "bfloat16",
+    "precise": 12,
+    "fast": 0,
+    "fresh_noise": true,
+    "stages": "uncached",
+    "mode": "base",
+    "source": {
+      "strict.py": "9130b452ff0bcedadae3e05a5250ff23d54dc9d73e1eda90cc181426b393c344",
+      "core.py": "4663b99e4b0818195c8cfa199e77a7f635a43c634222d5bc09f891063cbf85ea",
+      "fastblock.py": "33136e7b6f2c28956035d761867700eab4483ee77c0d035fdd31bcd65d93f777",
+      "optimized.py": "3c682703d7d8bf9ab9e7f93cae435f0cd57981c571c703c62424154ba7b5baad",
+      "densemath.py": "5ae772c3be0d4f97ffb41dd0d0cb9ff7aa4f89e5939aa02e7629f5208f9d2a90",
+      "campaign.py": "8bb4500c655015076d8598b7011832e0e494b82da758db04882457fefcd3ac6d",
+      "scripts/ideogram46_attention.py": "607179cf7876f862514b8194e957da4d78cb5994db36a08845573037a70f4c75",
+      "scripts/ideogram46_optimize.py": "46edca1ffedbaf43982ec4e626516153b231f0e63bbf65d9b0bd0203d1d6e31f"
+    }
+  },
+  "kw": {
+    "width": 1024,
+    "height": 1024,
+    "prompt": [
+      "A vintage travel poster of a red sailboat under the stars, bold cream lettering reads \"NORTH SEA\", navy blue and amber screen print on textured paper."
+    ],
+    "reference_images": null,
+    "num_images_per_prompt": 1,
+    "num_inference_steps": 12,
+    "guidance_scale": 1.0,
+    "negative_prompt": ""
+  },
+  "seed": 1,
+  "hashes": [
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ],
+    [
+      "e3c3fe81c23b74fd0e78d8c3db945ae524ed3d8f5efe454193f45702750524e9"
+    ]
+  ],
+  "warmups_s": [
+    115.29569157099468,
+    111.14037134798127,
+    111.3500596320082,
+    111.28468779599643,
+    111.31208150900784
+  ],
+  "wall_s": [
+    111.3544124510081,
+    111.31791219499428,
+    111.36152728600428,
+    111.32615972301573,
+    111.33915750900633,
+    111.46946660298272,
+    111.37319655698957,
+    111.38568026199937,
+    111.29309560201364,
+    111.30078175402014
+  ],
+  "peak_gib": 38.62646770477295,
+  "median_s": 111.34678498000721,
+  "sd_s": 0.05117086579999529
+}
