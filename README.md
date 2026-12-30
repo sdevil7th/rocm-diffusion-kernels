@@ -4,7 +4,9 @@ Experimental HIP kernels for PyTorch inference on AMD GPUs. The first operation 
 
 On a Radeon 8060S, the individual operation ran **1.81–2.40×** as fast across five shapes. Six pretrained 512 × 512 decoders ran **1.04–1.06×** as fast. All six reproduced the original decoder tensors bit for bit on the tested inputs. Most decoder time is spent outside these two operations.
 
-[Measurements, checkpoints and limitations](docs/evo-x2.md) · [HIP source](rocm_diffusion_kernels/group_norm.hip) · [Validation runner](benchmarks/decoder.py)
+On an AMD Instinct MI300X, the same six decoders ran **1.51–1.52×** as fast at 512 × 512 and **1.57–1.58×** as fast at 1024 × 1024. All 24 test decodes matched the PyTorch tensors and RGB pixels. These figures cover the decoder only.
+
+[EVO X2 results and checkpoints](docs/evo-x2.md) · [MI300X results and reproduction steps](docs/mi300x.md) · [HIP source](rocm_diffusion_kernels/group_norm.hip) · [Validation runner](benchmarks/decoder.py)
 
 ## Try one layer
 
@@ -84,7 +86,7 @@ The target behavior comes from PyTorch’s [GroupNorm](https://github.com/pytorc
 
 ## Scope
 
-- **Tested on hardware** — Radeon 8060S, gfx1151. The gfx942 target cross-compiles. Runtime validation of this standalone version on MI300X is pending. Construction rejects other GPU targets.
+- **Tested on hardware** — Radeon 8060S (gfx1151) and AMD Instinct MI300X (gfx942). Construction rejects other GPU targets.
 - **Fast path** — finite BF16 inputs in contiguous NCHW order, a 16-byte aligned input pointer, affine BF16 GroupNorm on the same device in eval mode, no gradients or autocast. Spatial area must divide evenly by eight and each group must contain a multiple of 512 elements. The implementation bounds indexing to signed 32 bits and batch times channels to 65,535.
 - **Fallback** — after successful construction, unsupported tensors and modes use ordinary PyTorch. A compiler or kernel launch failure raises. Use plain, unhooked modules. Training, offloading, graph capture, compilation, concurrent use of the same decoder and model serialization inside the context are outside the adapter’s scope.
 - **Quality** — equality is an observation for specific models, inputs and builds. Test your own workload before enabling the fast path. The benchmark forces the same BF16 dtype on both sides, including when a pipeline would ordinarily decode in FP32.
