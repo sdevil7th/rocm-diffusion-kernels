@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "rocm-diffusion-kernels"
+version = "0.1.0"
+description = "Experimental BF16 inference kernels for AMD GPUs"
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["torch>=2.9"]
+
+[project.optional-dependencies]
+decoder = ["diffusers==0.43.0", "accelerate", "safetensors", "pillow", "numpy"]
+
+[project.urls]
+Repository = "https://github.com/sdevil7th/rocm-diffusion-kernels"
+
+[tool.setuptools]
+packages = ["rocm_diffusion_kernels"]
+
+[tool.setuptools.package-data]
+rocm_diffusion_kernels = ["group_norm.hip"]
+
+[tool.ruff]
+line-length = 100
