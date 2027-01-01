@@ -1,8 +1,10 @@
 # Ideogram 4.6 on the EVO X2
 
-**111.347 → 55.277 seconds per poster, 2.014× as fast.** On a GMKtec EVO X2 with integrated Radeon 8060S graphics, all 11 optimized images matched the original RGB bytes on the same machine. Each request kept all 12 BF16 steps and ran all 34 transformer blocks at every step.
+**111.347 → 53.675 seconds per poster, 2.074× as fast.** On a GMKtec EVO X2 with integrated Radeon 8060S graphics, all 11 optimized images matched the original RGB bytes on the same machine. Each request kept all 12 BF16 steps and ran all 34 transformer blocks at every step.
 
-[Article and film](https://sourav-das.in/blogs/ideogram-4-6-on-amd/) · [Final block implementation](src/xchamp.py) · [Request timings](traces/timings.csv) · [GPU measurements](traces/profile.csv) · [RGB checks](traces/quality.csv) · [Query split](#why-keep-all-4137-queries-together)
+[Article and film](https://sourav-das.in/blogs/ideogram-4-6-on-amd/) · [New HIP kernel](src/selectq.hip) · [Paired timings](traces/selective/paired.csv) · [Latest traces](traces/selective/) · [Earlier timings](traces/timings.csv) · [GPU measurements](traces/profile.csv) · [RGB checks](traces/quality.csv) · [Query split](#why-keep-all-4137-queries-together)
+
+**What changed in the latest run?** The previous HIP code took 55.097 s when rerun alongside the new kernel. The new version took 53.675 s, a 2.58% reduction. It won all ten pairs. The 2.074× figure uses the historical stock median on this machine.
 
 ## Check the result in a minute
 
@@ -13,11 +15,11 @@ cd experiments/ideogram-evo-x2
 python3 verify.py
 ```
 
-The verifier recomputes all five medians from individual samples, checks the recorded source and image hashes, and reconciles 18,360 HIP event durations with the tables. To inspect a step or block, open [traces/index.html](traces/index.html) locally in a browser. The viewer works offline. Start with **Down projection**, then choose **Weighted values**.
+The verifier checks the latest 30 calls, 11 RGB hashes and 3,672 attention comparisons, recomputes the five earlier medians from individual samples, checks the recorded source and image hashes, and reconciles 18,360 HIP event durations with the tables. To inspect a step or block, open [traces/index.html](traces/index.html) locally in a browser. The viewer works offline. Start with **Down projection**, then choose **Weighted values**.
 
 The archive contains timings and RGB digests. The GPU runner described below generates both image sets locally and compares their actual bytes. The model weights, private inputs, compiled libraries and generated PNGs are excluded.
 
-## Where the 56 seconds went
+## How the first five versions compared
 
 Each row builds on the previous version. The last column is the difference between adjacent medians. A row can combine several changes.
 
@@ -31,7 +33,7 @@ Each row builds on the previous version. The last column is the difference betwe
 
 The timed request was the North Sea poster, seed 1, guidance 1, batch one. Each process ran five warmups and ten synchronized measurements. Timing starts just before pipeline invocation and ends after the PIL image is ready and the GPU has synchronized. It includes prompt encoding, denoising and decoding. Model loading, weight preparation, kernel compilation, file writes and comparisons are outside the measured window.
 
-The stock and dense measurements came from earlier sessions on the same EVO with matching software, inputs and references. The final ten calls ranged from 55.242 to 55.307 s. The median cleared the half-time target by 0.396 s, a small enough margin that a different system or thermal state could change the result. See [sample statistics](traces/speedups.csv) and the [software and prompt record](traces/records/stack.json).
+The stock and dense measurements came from earlier sessions on the same EVO with matching software, inputs and references. The ten prefetch calls ranged from 55.242 to 55.307 s. The median cleared the half-time target by 0.396 s, a small enough margin that a different system or thermal state could change the result. See [sample statistics](traces/speedups.csv) and the [software and prompt record](traces/records/stack.json).
 
 ### 1. Combine repeated reads
 
@@ -51,9 +53,26 @@ On one captured layer, a separate [row-spacing test](traces/row-spacing/repeat2.
 
 ### 4. Load the next tile early
 
-The [final version](src/xchamp.py) reads upcoming data into registers while multiplying the current tile. Normalization writes directly into the layout required for the combined query, key and value projection. The input gap is 32 elements and the weight gap is 288. The weighted value multiplication dropped from 12.897 to 8.988 s. The down projection got slightly slower, but the total time fell.
+The [prefetch version](src/xchamp.py) reads upcoming data into registers while multiplying the current tile. Normalization writes directly into the layout required for the combined query, key and value projection. The input gap is 32 elements and the weight gap is 288. The weighted value multiplication dropped from 12.897 to 8.988 s. The down projection got slightly slower, but the total time fell.
 
-## Read the traces
+### 5. Give the last 41 columns smaller tiles
+
+A row of attention scores tells one query how much each key matters. There are 4,137 columns on the poster. The [previous kernel](src/xq4.hip) launched another group of four wide tiles at the right edge. Only 41 columns were left.
+
+The [selective kernel](src/selectq.hip) uses 128 × 128 tiles through column 4,095. Two 128 × 32 tiles cover the rest, with 32 valid columns in one and nine in the other. The main tile also changed from 192 × 128, so these timings measure both changes together. Each group of 32 columns keeps the original order of FP32 additions. The [runner](src/selective.py) applies softmax once to the full row and reuses the weighted-value kernel. Every query still sees every key.
+
+| Comparison | Previous | Selective | Less time |
+| --- | ---: | ---: | ---: |
+| Synthetic query × key, 18 heads, 4,137 tokens | 21.402 ms | 18.910 ms | 11.64% |
+| Full poster, same session | 55.097 s | 53.675 s | 2.58% |
+
+The [screen](src/iqk.py) checked 13 candidates against the original scores by their FP32 bits and repeated the three fastest across four shapes. Variant 10 was fastest on the poster shape. The [raw timings](traces/selective/iqk.json) also show where another variant edged it out. We used 10 throughout.
+
+We alternated which implementation went first, with five measured pairs in each order. Each got five warmups and ten measured calls. The new version took 53.616–53.759 s. All 30 poster outputs matched the reference. In a separate quality run, each request visited all 34 blocks in order for 12 steps and all 11 decoded images matched stock byte for byte.
+
+[Paired CSV](traces/selective/paired.csv) · [Execution order and RGB digests](traces/selective/times.json) · [Guide to the attention traces](traces/selective/README.md)
+
+## Read the earlier traces
 
 Each column below is a **single instrumented call**. GPU events, validation hooks and first-use work add overhead. The 2.014× result uses the independent warmed requests above.
 
@@ -69,7 +88,7 @@ Each column below is a **single instrumented call**. GPU events, validation hook
 - [Per-step CSV](traces/steps.csv) and [per-block CSV](traces/blocks.csv) use milliseconds and one-based indexes. The block duration encloses the operation timings. The normalization total includes four calls per visit.
 - The [recording scripts](src/xtracelast.py) use PyTorch’s ROCm interface to record event pairs. The raw JSON stores durations in milliseconds and total wall time in seconds. These recordings lack absolute timestamps and stream information, so they cannot reconstruct a Perfetto timeline.
 - The [earlier stock recording](traces/raw/stock-boundaries.json) has relative timestamps in milliseconds at transformer entry, block entry and transformer exit. It includes first-use overhead. The dense version has request timings only.
-- Ten requests produced 11 images including one two-image batch. All four optimized versions matched the same [stock digests](traces/reference-rgb.json). Each saved panel was checked separately from timing. No FP8, skipped layers, distillation or reuse of earlier model answers contributed to these results.
+- Ten requests produced 11 images including one two-image batch. All five optimized versions matched the same [stock digests](traces/reference-rgb.json). Each saved panel was checked separately from timing. No FP8, skipped layers, distillation or reuse of earlier model answers contributed to these results.
 
 ## Why keep all 4,137 queries together?
 
@@ -101,13 +120,13 @@ This is a hardware-specific research benchmark. The target is Linux on a single 
 export VENV=/path/to/rocm-python
 export SNAP=/path/to/snapshots/3293483fef40536b15b2edbb9696ecb870432493
 export EVO_OUTPUT=/path/to/existing/scratch
-bash run.sh final
+bash run.sh selective
 ```
 
-Use `bash run.sh all` instead to include the dense and two earlier HIP versions. Each invocation creates a new directory under EVO_OUTPUT. Keep it private. It includes local inputs, generated images, caches and compiled libraries. The stock capture also writes a block fixture to tmp. Never load fixtures from untrusted sources.
+The default `selective` mode screens the score kernels, generates a fresh stock panel, checks the new panel, then times the prefetch and selective implementations in pairs. See `results/iqk.json` and `results/selective/` in the new private output directory. To repeat the byte comparison, run `python compare_rgb.py /path/to/results/base /path/to/results/selective`.
 
-The [runner](run.sh) generates fresh stock images, checks an independent poster control, then measures stock and qualifies each selected implementation against those images. A mismatch stops the run. The final panel and poster timings are in results/xnext, and the final event durations are in results/xtracelast.json. To compare an existing pair of panels again, run `python compare_rgb.py /path/to/results/base /path/to/results/xnext` with Pillow installed.
+Use `bash run.sh final` for the original prefetch comparison with stock. Use `bash run.sh all` to add the dense and earlier HIP versions and run both comparisons. Never load block fixtures from untrusted sources.
 
-The original benchmark sources in [src](src) retain the filenames used in the recorded hashes. The initialization code also constructs alternate Flash and Triton functions. The selected paths replace them before generation. The wrapper and offline verifier were added for publication. The saved GPU measurements predate that wrapper.
+The published runner recreates the exact HIP path without the separate AOTriton diagnostic. Its panel and timing wrappers were prepared after capture. The selected HIP kernel and score screen are the measured sources. The original block initialization constructs alternate Flash and Triton functions, then replaces them before generation.
 
 Inspired by [Sayak Paul’s B200 experiments](https://sayak.dev/posts/ideogram46-b200.html) and [optimization skill](https://github.com/sayakpaul/optimize-diffusers-skill). The reusable profiling tools are in [skill PR #1](https://github.com/sayakpaul/optimize-diffusers-skill/pull/1).

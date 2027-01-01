@@ -2,10 +2,10 @@
 # Each invocation gets a new workspace. Model files are read offline.
 set -euo pipefail
 umask 077
-mode=${1:-final}
+mode=${1:-selective}
 case "$mode" in
-  final|all) ;;
-  *) echo "Usage: bash run.sh [final|all]" >&2; exit 2 ;;
+  final|all|selective) ;;
+  *) echo "Usage: bash run.sh [final|all|selective]" >&2; exit 2 ;;
 esac
 : "${VENV:?Set VENV to the absolute path of a Python 3.12 ROCm environment}"
 : "${SNAP:?Set SNAP to the absolute path of the pinned local model snapshot}"
@@ -51,9 +51,15 @@ if [[ "$mode" == all ]]; then
 fi
 
 # Generate stock PNGs here. No reference images or cached latents are inputs.
+if [[ "$mode" != final ]]; then
+  hipcc "${common[@]}" selectq.hip -o libselectq.so
+  P="$work" "${py[@]}" iqk.py
+fi
 "${py[@]}" core.py
 "${py[@]}" control.py main
-"${py[@]}" campaign.py base --time main
+if [[ "$mode" != selective ]]; then
+  "${py[@]}" campaign.py base --time main
+fi
 
 # Required by the original harness when creating its unused alternate path.
 # The installed exact implementations replace it for every denoising step.
@@ -72,5 +78,12 @@ if [[ "$mode" == all ]]; then
   measure xfinal.py xwin xtrace.py
   measure xqual.py xpro xtraceplus.py
 fi
-measure xconfirm.py xnext xtracelast.py
+if [[ "$mode" != selective ]]; then
+  measure xconfirm.py xnext xtracelast.py
+fi
+if [[ "$mode" != final ]]; then
+  "${py[@]}" selective.py panel
+  "${py[@]}" "$base/compare_rgb.py" results/base results/selective
+  "${py[@]}" selective.py poster
+fi
 echo "Completed in $work/results"

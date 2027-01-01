@@ -147,7 +147,82 @@ def check_split():
     check(cases["split_q"]["vs_original"]["changed"] == 1690352, "split differences")
 
 
+def check_selective():
+    reference = load("reference-rgb.json")
+    hashes = load("selective/manifest.json")
+    original = load("records/hip_prefetch-panel.json")["source"]
+    for name, digest in original.items():
+        check(hashes[name] == digest, name)
+    check_sources({"source": {k: hashes[k] for k in ("selectq.hip", "iqk.py")}})
+    timings = load("selective/times.json")
+    summary = rows("selective/paired.csv")
+    check(len(timings) == 30 and len(summary) == 15, "pair count")
+    previous, selective, first = [], [], []
+    for i, row in enumerate(summary):
+        pair = timings[2*i:2*i+2]
+        check(int(row["pair_negative_is_warmup"]) == i-5, i)
+        for r in pair:
+            check(r["round"] == i-5 and r["rgb"] == reference["main"][0], i)
+            check(math.isfinite(r["elapsed"]) and r["elapsed"] > 0, i)
+        values = {r["variant"]: r["elapsed"] for r in pair}
+        old, new = values["previous"], values["selective"]
+        close(row["prior_sec"], old, i)
+        close(row["new_sec"], new, i)
+        close(row["saved_sec"], old-new, i)
+        if i >= 5:
+            previous.append(old)
+            selective.append(new)
+            first.append(pair[0]["variant"])
+            check(new < old, i)
+    check(first.count("previous") == 5, "order balance")
+    before, after = median(previous), median(selective)
+    stock = float(rows("speedups.csv")[0]["median_s"])
+    close(before, 55.09739505549078, "paired baseline")
+    close(after, 53.674862589497934, "selective")
+    print(f"Paired HIP {before:.4f} to {after:.4f} s, {100*(1-after/before):.2f}% less time, "
+          f"{stock/after:.4f}x vs historical stock")
+    qk = load("selective/iqk.json")
+    check(len(qk["screen"]) == 14, "13 candidates and control")
+    for name in ("screen", "18-4137", "18-4136", "18-4139", "36-4137"):
+        group = qk[name]
+        check(all(len(samples) == (8 if name == "screen" else 16)
+                  and all(math.isfinite(x) and x > 0 for x in samples)
+                  for samples in group.values()), name)
+        check(median(group["10"]) < median(group["-1"]), name)
+    total = changed = calls = 0
+    events = {"one": [], "three": []}
+    for case, expected in reference.items():
+        record = load(f"selective/{case}.json")
+        check(record["case"] == case and record["calls"] == 408, case)
+        check(record["images"] == [[f"{case}{i}.png", digest]
+                                   for i, digest in enumerate(expected)], case)
+        batch, heads, length, dim = record["shape"]
+        check(batch == len(expected) and heads == 18 and dim == 256
+              and length in (4136, 4137, 4139), case)
+        check(record["full"][0] == record["full"][1], case)
+        if batch == 2:
+            check(record["tail"] == [12, 12] and not record["bits"] and not record["events"], case)
+            continue
+        check(record["tail"] == [12, 13] and len(record["bits"]) == 408, case)
+        for delta, diff, count in record["bits"]:
+            check(delta == 0 and 0 < diff <= count == (length-4096)*heads*dim, case)
+            changed += diff
+            total += count
+            calls += 1
+        check(set(record["events"]) == {"0", "203", "407"}, case)
+        for event in record["events"].values():
+            for variant, samples in events.items():
+                check(len(event[variant]) == 30 and all(math.isfinite(x) and x > 0
+                                                        for x in event[variant]), case)
+                samples.extend(event[variant])
+    check((calls, changed, total) == (3672, 97831706, 695623680), "tail counts")
+    print(f"11 selective RGB hashes matched. AOTriton tail medians "
+          f"{median(events['one']):.3f} / {median(events['three']):.3f} ms. "
+          f"{changed:,} of {total:,} values differed from HIP.")
+
+
 if __name__ == "__main__":
     check_requests()
     check_profiles()
     check_split()
+    check_selective()

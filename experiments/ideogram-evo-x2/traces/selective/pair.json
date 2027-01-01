@@ -1,0 +1,31 @@
+{
+  "case": "pair",
+  "calls": 408,
+  "events": {},
+  "bits": [],
+  "images": [
+    [
+      "pair0.png",
+      "be512d75edb05fa19ceefc9cfc00033730ac4061c27f9ea92cc9c75932724a42"
+    ],
+    [
+      "pair1.png",
+      "13544fbaf9b89f6149841e13ee863e93e436a22a668eb00da68c947d02d77a8b"
+    ]
+  ],
+  "shape": [
+    2,
+    18,
+    4137,
+    256
+  ],
+  "full": [
+    16,
+    16
+  ],
+  "tail": [
+    12,
+    12
+  ],
+  "instrumented_s": 108.90157616499346
+}
