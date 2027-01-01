@@ -221,8 +221,62 @@ def check_selective():
           f"{changed:,} of {total:,} values differed from HIP.")
 
 
+
+def check_overlap():
+    reference = load("reference-rgb.json")
+    for name in ("first", "checks"):
+        panel = load(f"overlap/{name}.json")
+        check(panel.keys() == reference.keys(), name)
+        for case, expected in reference.items():
+            record = panel[case]
+            check(record["hashes"] == expected and record["visits"] == 34 * 12, case)
+            check(0 < record["elapsed"] < math.inf, case)
+
+    runs = load("overlap/times.json")
+    table = rows("overlap/timings.csv")
+    log = (DATA / "overlap/run.txt").read_text().splitlines()
+    lines = [s.split() for s in log if s.startswith("TIME ")]
+    check(len(runs) == len(lines) == len(table) == 15, "overlap call count")
+    check("NORMALIZATION CHECKS 250 40" in log, "decoder checks")
+    for i, (run, entry, line) in enumerate(zip(runs, table, lines)):
+        check(run["index"] == i - 5 and run["attempt"] == 0 and run["ok"] is True, i)
+        check(line[1:4] == [str(i - 5), "0", "True"], i)
+        check(entry["phase"] == ("warmup" if i < 5 else "measured"), i)
+        check(int(entry["number"]) == (i + 1 if i < 5 else i - 4), i)
+        check(run["rgb"] == reference["main"][0] == entry["sha256_rgb"], i)
+        check(0 < run["elapsed"] < math.inf, i)
+        close(entry["seconds"], run["elapsed"], i)
+        close(line[4], run["elapsed"], i)
+    samples = [run["elapsed"] for run in runs[5:]]
+    final = median(samples)
+    close(final, 49.1742452364997, "overlap median")
+    check(max(samples) < 50, "under 50 seconds")
+    previous = median(float(row["new_sec"]) for row in rows("selective/paired.csv")[5:])
+    stock = float(rows("speedups.csv")[0]["median_s"])
+    viewer = (DATA / "index.html").read_text()
+    check(f"{previous}, {final}];" in viewer, "trace viewer medians")
+    probes = load("overlap/bench/widened.json")
+    shapes = {"(1, 4137)": 18, "(2, 4137)": 4, "(1, 4136)": 4, "(1, 4139)": 4}
+    check(probes.keys() == shapes.keys(), "attention shapes")
+    for shape, count in shapes.items():
+        probe = probes[shape]
+        check(set(probe) == {"base", "2-True", "2-False", "3-True", "3-False"}, shape)
+        for timings in probe.values():
+            check(len(timings) == count and all(0 < t < math.inf for t in timings), shape)
+        check(median(probe["3-False"]) < median(probe["base"]), shape)
+    manifest = load("overlap/manifest.json")
+    for name, digest in manifest.items():
+        path = (ROOT / name).resolve()
+        check(path.is_relative_to(ROOT), name)
+        check(hashlib.sha256(path.read_bytes()).hexdigest() == digest, name)
+    print(f"Overlap {final:.3f} s ({min(samples):.3f}–{max(samples):.3f}), "
+          f"{stock / final:.3f}× stock, {previous - final:.3f} s saved. "
+          "All 11 RGB digests matched in both panels.")
+
+
 if __name__ == "__main__":
     check_requests()
     check_profiles()
     check_split()
     check_selective()
+    check_overlap()

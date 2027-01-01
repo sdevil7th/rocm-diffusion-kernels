@@ -2,7 +2,7 @@
 
 ## Ideogram 4.6 on the EVO X2
 
-The [EVO X2 benchmark, HIP kernels and traces](experiments/ideogram-evo-x2/) show how a 1024 × 1024 poster went from **111.347 to 53.675 seconds** on a Radeon 8060S. All 11 images matched stock pixel for pixel on that machine. In [ten paired runs](experiments/ideogram-evo-x2/traces/selective/paired.csv), smaller tiles at the edge of the attention matrix cut the previous median from 55.097 to 53.675 seconds. The experiment includes an offline verifier and a separate GPU runner. The model-specific denoiser kernels live outside the installable package.
+The [EVO X2 benchmark, HIP kernels and traces](experiments/ideogram-evo-x2/) show how a 1024 × 1024 poster went from **111.347 to 49.174 seconds** on a Radeon 8060S. All 12 BF16 steps ran and all 11 images matched stock pixel for pixel. [Scheduling six heads at a time](experiments/ideogram-evo-x2/src/overlap/pipeline50.py) lets the GPU start normalizing one group while scoring the next. With revised matrix layouts and fused HIP operations, [all ten timed requests](experiments/ideogram-evo-x2/traces/overlap/timings.csv) finished under 50 seconds. See the [evidence and limits](experiments/ideogram-evo-x2/traces/overlap/).
 
 ## Ideogram 4.6 on the MI300X
 

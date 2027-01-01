@@ -4,8 +4,8 @@ set -euo pipefail
 umask 077
 mode=${1:-selective}
 case "$mode" in
-  final|all|selective) ;;
-  *) echo "Usage: bash run.sh [final|all|selective]" >&2; exit 2 ;;
+  final|all|selective|overlap) ;;
+  *) echo "Usage: bash run.sh [final|all|selective|overlap]" >&2; exit 2 ;;
 esac
 : "${VENV:?Set VENV to the absolute path of a Python 3.12 ROCm environment}"
 : "${SNAP:?Set SNAP to the absolute path of the pinned local model snapshot}"
@@ -51,19 +51,36 @@ if [[ "$mode" == all ]]; then
 fi
 
 # Generate stock PNGs here. No reference images or cached latents are inputs.
-if [[ "$mode" != final ]]; then
+if [[ "$mode" != final && "$mode" != overlap ]]; then
   hipcc "${common[@]}" selectq.hip -o libselectq.so
   P="$work" "${py[@]}" iqk.py
 fi
+if [[ "$mode" == overlap ]]; then
+  # Screen the hardware-specific solution IDs before running the full model.
+  src="$base/src/overlap"
+  export X="$work/results" P="$work" tag=widened
+  export PYTHONPATH="$src:$work:$base/../.."
+  hipcc "${common[@]}" selectq.hip -o libselectq.so
+  for unit in q1 v0 rotate wide; do
+    hipcc "${common[@]}" "$src/$unit.hip" -o "$X/$unit.so"
+  done
+  hipcc "${common[@]}" "$src/xrow.hip" -L/opt/rocm/lib -l:librocblas.so.5 -o xrow.so
+  hipcc "${common[@]}" "$src/slab.hip" -L/opt/rocm/lib -l:librocblas.so.5 -o "$X/slab.so"
+  "${py[@]}" "$src/widened.py"
+fi
 "${py[@]}" core.py
 "${py[@]}" control.py main
-if [[ "$mode" != selective ]]; then
+if [[ "$mode" != selective && "$mode" != overlap ]]; then
   "${py[@]}" campaign.py base --time main
 fi
 
 # Required by the original harness when creating its unused alternate path.
 # The installed exact implementations replace it for every denoising step.
 export TORCH_ROCM_AOTRITON_ENABLE_EXPERIMENTAL=1
+if [[ "$mode" == overlap ]]; then
+  tag=endtoend "${py[@]}" "$src/final50.py" overlap gn pace
+  "${py[@]}" "$base/compare_rgb.py" results/base results/overlap
+fi
 measure() {
   local script=$1 variant=$2 trace=$3
   "${py[@]}" "$script" "$variant" panel
@@ -78,10 +95,10 @@ if [[ "$mode" == all ]]; then
   measure xfinal.py xwin xtrace.py
   measure xqual.py xpro xtraceplus.py
 fi
-if [[ "$mode" != selective ]]; then
+if [[ "$mode" != selective && "$mode" != overlap ]]; then
   measure xconfirm.py xnext xtracelast.py
 fi
-if [[ "$mode" != final ]]; then
+if [[ "$mode" != final && "$mode" != overlap ]]; then
   "${py[@]}" selective.py panel
   "${py[@]}" "$base/compare_rgb.py" results/base results/selective
   "${py[@]}" selective.py poster
